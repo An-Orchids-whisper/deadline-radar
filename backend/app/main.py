@@ -8,13 +8,14 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from . import store
 from .extract import extract_items
 from .ics import to_ics
+from .pdf import ScannedPdf, text_from_pdf
 
 app = FastAPI(title="Deadline Radar", version="0.1.0")
 
@@ -44,6 +45,21 @@ def health() -> dict:
 def extract(req: ExtractRequest) -> dict:
     items = extract_items(req.text, req.reference_date)
     return {"count": len(items), "items": [i.to_dict() for i in items]}
+
+
+@app.post("/api/extract-pdf")
+async def extract_pdf(file: UploadFile = File(...)) -> dict:
+    data = await file.read()
+    if len(data) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="PDF is larger than 8 MB")
+    try:
+        text = text_from_pdf(data)
+    except ScannedPdf as err:
+        raise HTTPException(status_code=422, detail=str(err))
+    except Exception as err:
+        raise HTTPException(status_code=400, detail=f"Could not read that PDF: {err}")
+    items = extract_items(text)
+    return {"count": len(items), "items": [i.to_dict() for i in items], "chars": len(text)}
 
 
 @app.post("/api/deadlines", status_code=201)

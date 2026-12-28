@@ -8,8 +8,9 @@ Status: backend done and tested (20 tests). Frontend and deploy in progress.
 
 ## What it does
 
-- Paste a mail, a circular or a notice. It finds the dates, the time if one is
-  written, and the action ("pay", "apply", "submit", "attend", "respond").
+- Paste a mail, a circular or a notice, or drop in a PDF. It finds the dates,
+  the time if one is written, and the action ("pay", "apply", "submit",
+  "attend", "respond").
 - Saves them to a board sorted by what is due first, with days left.
 - Exports the open items as an `.ics` file with a one-day-before reminder, so
   they land in the phone calendar.
@@ -43,14 +44,16 @@ curl -s localhost:8000/api/extract -H 'content-type: application/json' \
 cd backend && .venv/bin/python -m pytest -q
 ```
 
-20 tests: date formats, Hindi month names, relative dates, the snippet that
-becomes the title, saving and sorting, the 404s and 422s, and the ICS output.
+22 tests: date formats, Hindi month names, relative dates, the snippet that
+becomes the title, saving and sorting, the 404s and 422s, PDF text extraction,
+and the ICS output.
 
 ## API
 
 | method | path | what |
 |---|---|---|
 | POST | `/api/extract` | find items in text, nothing saved |
+| POST | `/api/extract-pdf` | same, from an uploaded PDF's text layer |
 | POST | `/api/deadlines` | find and save, 422 if no date |
 | GET | `/api/deadlines?status=open\|done\|all` | the board |
 | POST | `/api/deadlines/{id}/done` | tick one off |
@@ -59,7 +62,8 @@ becomes the title, saving and sorting, the 404s and 422s, and the ICS output.
 
 ## Known gaps
 
-- PDFs are not parsed yet; paste the text. PDF text extraction is the next step.
+- Scanned PDFs have no text layer and need OCR, which is not built. The API
+  answers 422 for those instead of returning an empty board.
 - One mail with two dates makes two items, which is right for a fee mail but
   noisy for a long newsletter.
 - No reminders of its own; the ICS file carries the alarm.

@@ -1,2 +1,3 @@
 # Vercel installs this at the repo root for api/index.py.
 fastapi==0.115.6
+pypdf==5.1.0
