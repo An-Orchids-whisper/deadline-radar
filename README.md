@@ -63,3 +63,12 @@ becomes the title, saving and sorting, the 404s and 422s, and the ICS output.
 - One mail with two dates makes two items, which is right for a fee mail but
   noisy for a long newsletter.
 - No reminders of its own; the ICS file carries the alarm.
+
+## Deploy (Vercel)
+
+`api/index.py` is the function entry point and imports the same FastAPI app the
+local server runs; `vercel.json` builds the frontend from `frontend/` and sends
+`/api/*` to the function. Vercel's filesystem is read-only except `/tmp`, so on
+that host the board lives in the browser and the SQLite store is only used when
+you self-host. Set `DB_PATH=/tmp/deadlines.db` if you want the save endpoints to
+work there at all, and expect them to be wiped between cold starts.

@@ -1,0 +1,2 @@
+# Vercel installs this at the repo root for api/index.py.
+fastapi==0.115.6
