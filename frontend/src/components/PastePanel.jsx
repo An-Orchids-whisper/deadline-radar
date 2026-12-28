@@ -1,12 +1,13 @@
-import { useState } from 'react'
-import { Loader2, Plus, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { FileUp, Loader2, Plus, X } from 'lucide-react'
 
 const SAMPLE =
   'Dear student, the semester fee must be paid by 12 January 2027 at 5 pm. ' +
   'Hostel registration closes on 20 January 2027. The internship interview is on 5 February 2027 at 11 am.'
 
-export default function PastePanel({ open, onClose, onExtract, busy, error }) {
+export default function PastePanel({ open, onClose, onExtract, onPdf, busy, error }) {
   const [text, setText] = useState('')
+  const fileRef = useRef(null)
 
   if (!open) return null
 
@@ -30,6 +31,20 @@ export default function PastePanel({ open, onClose, onExtract, busy, error }) {
             <button className="btn" onClick={() => setText(SAMPLE)} type="button">
               Use a sample
             </button>
+            <button className="btn" onClick={() => fileRef.current?.click()} type="button">
+              <FileUp size={13} strokeWidth={1.8} /> PDF
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) onPdf(file)
+                e.target.value = ''
+              }}
+            />
             {error ? <span className="text-xs text-red-500">{error}</span> : null}
             <button className="btn ml-auto" onClick={onClose} type="button">
               <X size={13} /> Close

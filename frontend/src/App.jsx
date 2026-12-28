@@ -3,7 +3,7 @@ import { CalendarPlus, Download, Plus, Search } from 'lucide-react'
 import Rail from './components/Rail.jsx'
 import PastePanel from './components/PastePanel.jsx'
 import Board from './components/Board.jsx'
-import { extract } from './lib/api.js'
+import { extract, extractPdf } from './lib/api.js'
 import { downloadIcs } from './lib/ics.js'
 
 const STORAGE_KEY = 'deadline-radar.items.v1'
@@ -42,6 +42,40 @@ export default function App() {
     return () => clearTimeout(t)
   }, [flash])
 
+  const addItems = useCallback((incoming) => {
+    const now = Date.now()
+    const added = incoming.map((item, index) => ({
+      id: `${now}-${index}`,
+      title: item.title,
+      due: item.due,
+      dueTime: item.due_time || '',
+      action: item.action,
+      snippet: item.snippet,
+      done: false,
+    }))
+    setItems((prev) => [...prev, ...added])
+    setPanelOpen(false)
+    setView('open')
+    setFlash(`${added.length} deadline${added.length > 1 ? 's' : ''} added`)
+  }, [])
+
+  const onPdf = useCallback(async (file) => {
+    setBusy(true)
+    setError('')
+    try {
+      const data = await extractPdf(file)
+      if (!data.items?.length) {
+        setError('That PDF has no date the parser could read.')
+        return
+      }
+      addItems(data.items)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }, [addItems])
+
   const onExtract = useCallback(async (text) => {
     setBusy(true)
     setError('')
@@ -51,26 +85,13 @@ export default function App() {
         setError('No date found in that text.')
         return
       }
-      const now = Date.now()
-      const added = data.items.map((item, index) => ({
-        id: `${now}-${index}`,
-        title: item.title,
-        due: item.due,
-        dueTime: item.due_time || '',
-        action: item.action,
-        snippet: item.snippet,
-        done: false,
-      }))
-      setItems((prev) => [...prev, ...added])
-      setPanelOpen(false)
-      setView('open')
-      setFlash(`${added.length} deadline${added.length > 1 ? 's' : ''} added`)
+      addItems(data.items)
     } catch (err) {
       setError(err.message)
     } finally {
       setBusy(false)
     }
-  }, [])
+  }, [addItems])
 
   const onDone = useCallback((id) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, done: !i.done } : i)))
@@ -131,6 +152,7 @@ export default function App() {
           open={panelOpen}
           onClose={() => setPanelOpen(false)}
           onExtract={onExtract}
+          onPdf={onPdf}
           busy={busy}
           error={error}
         />
