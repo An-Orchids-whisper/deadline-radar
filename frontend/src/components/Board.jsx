@@ -30,6 +30,7 @@ export default function Board({ items, query, onDone, onDelete, view }) {
   const buckets = groupItems(filtered)
   return (
     <div className="flex-1 overflow-auto">
+      <div className="mx-auto w-full max-w-[1120px]">
       <div className="grid grid-cols-[26px_112px_1fr_84px_56px] gap-3 border-b hairline px-3 py-1.5 text-2xs uppercase tracking-wide muted">
         <span />
         <span>Due</span>
@@ -50,6 +51,7 @@ export default function Board({ items, query, onDone, onDelete, view }) {
           </section>
         ) : null,
       )}
+      </div>
     </div>
   )
 }
