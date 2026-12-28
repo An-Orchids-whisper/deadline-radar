@@ -3,8 +3,13 @@ import { CalendarPlus, Download, Plus, Search } from 'lucide-react'
 import Rail from './components/Rail.jsx'
 import PastePanel from './components/PastePanel.jsx'
 import Board from './components/Board.jsx'
-import { extract, extractPdf } from './lib/api.js'
+import { extractPdf } from './lib/api.js'
+import { extractItems } from './lib/extract.js'
 import { downloadIcs } from './lib/ics.js'
+
+// Extraction runs in the browser, so the deployed static build needs no server.
+// The PDF endpoint does need one, and the button only shows when one is configured.
+const API_ENABLED = Boolean(import.meta.env.VITE_API_BASE)
 
 const STORAGE_KEY = 'deadline-radar.items.v1'
 const THEME_KEY = 'deadline-radar.theme'
@@ -80,7 +85,8 @@ export default function App() {
     setBusy(true)
     setError('')
     try {
-      const data = await extract(text)
+      const found = extractItems(text)
+      const data = { items: found }
       if (!data.items?.length) {
         setError('No date found in that text.')
         return
@@ -152,7 +158,7 @@ export default function App() {
           open={panelOpen}
           onClose={() => setPanelOpen(false)}
           onExtract={onExtract}
-          onPdf={onPdf}
+          onPdf={API_ENABLED ? onPdf : null}
           busy={busy}
           error={error}
         />

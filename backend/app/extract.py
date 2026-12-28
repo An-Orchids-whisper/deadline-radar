@@ -129,11 +129,17 @@ def _action_for(snippet: str) -> str:
     return "other"
 
 
-def _title_for(snippet: str) -> str:
-    """The first clause of the sentence, cleaned up, is a better title than the whole thing."""
-    head = re.split(r"[,;—–]|\s-\s", snippet)[0].strip()
-    head = re.sub(r"^(please|kindly|request(ed)? to)\s+", "", head, flags=re.I)
-    return (head or snippet)[:120]
+def _title_for(snippet: str, date_text: str = "") -> str:
+    """The clause that carries the date, not the first clause.
+
+    "Dear student, the fee must be paid by 12 January 2027" starts with a
+    salutation; the useful part is the clause with the date in it.
+    """
+    clauses = [c.strip() for c in re.split(r"[,;—–]|\s-\s", snippet) if c.strip()]
+    chosen = next((c for c in clauses if date_text and date_text in c), None) or (clauses[0] if clauses else snippet)
+    head = re.sub(r"^(please|kindly|request(ed)? to|dear[^,]*)\s+", "", chosen, flags=re.I).strip()
+    text = head or snippet
+    return (text[:1].upper() + text[1:])[:120]
 
 
 def extract_items(text: str, reference: date | None = None) -> list[Item]:
@@ -173,7 +179,7 @@ def extract_items(text: str, reference: date | None = None) -> list[Item]:
             seen.add(key)
             items.append(
                 Item(
-                    title=_title_for(snippet),
+                    title=_title_for(snippet, match.group(0)),
                     due=parsed.isoformat(),
                     due_time=_parse_time(snippet),
                     action=_action_for(snippet),
@@ -201,7 +207,7 @@ def extract_items(text: str, reference: date | None = None) -> list[Item]:
             snippet = _sentence_around(text, match.start(), match.end())
             items.append(
                 Item(
-                    title=_title_for(snippet),
+                    title=_title_for(snippet, match.group(0)),
                     due=parsed.isoformat(),
                     due_time=_parse_time(snippet),
                     action=_action_for(snippet),
@@ -220,7 +226,7 @@ def extract_items(text: str, reference: date | None = None) -> list[Item]:
             snippet = _sentence_around(text, match.start(), match.end())
             items.append(
                 Item(
-                    title=_title_for(snippet),
+                    title=_title_for(snippet, match.group(0)),
                     due=parsed.isoformat(),
                     due_time=_parse_time(snippet),
                     action=_action_for(snippet),

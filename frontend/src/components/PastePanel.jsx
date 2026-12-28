@@ -31,9 +31,11 @@ export default function PastePanel({ open, onClose, onExtract, onPdf, busy, erro
             <button className="btn" onClick={() => setText(SAMPLE)} type="button">
               Use a sample
             </button>
-            <button className="btn" onClick={() => fileRef.current?.click()} type="button">
-              <FileUp size={13} strokeWidth={1.8} /> PDF
-            </button>
+            {onPdf ? (
+              <button className="btn" onClick={() => fileRef.current?.click()} type="button">
+                <FileUp size={13} strokeWidth={1.8} /> PDF
+              </button>
+            ) : null}
             <input
               ref={fileRef}
               type="file"

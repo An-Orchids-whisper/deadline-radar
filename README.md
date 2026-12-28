@@ -1,5 +1,7 @@
 # Deadline Radar
 
+Live: https://placementpulse-deadline-radar.static.hf.space
+
 Every deadline you have is spread across mail, PDF circulars and WhatsApp
 screenshots. This takes the text and gives you one board: what is due, when,
 and what you have to do about it.

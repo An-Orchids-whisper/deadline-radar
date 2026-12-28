@@ -6,9 +6,11 @@ keep it (deadlines). Everything else is the board.
 """
 from __future__ import annotations
 
+import os
 from datetime import date
 
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -108,3 +110,12 @@ def calendar() -> Response:
         media_type="text/calendar",
         headers={"Content-Disposition": 'attachment; filename="deadline-radar.ics"'},
     )
+
+# Serve the built frontend when it sits next to the backend (the Docker image and
+# the Hugging Face Space both do). Locally the Vite dev server handles this, so a
+# missing dist is not an error.
+DIST = os.environ.get("FRONTEND_DIST") or os.path.join(
+    os.path.dirname(__file__), "..", "..", "frontend", "dist"
+)
+if os.path.isdir(DIST):
+    app.mount("/", StaticFiles(directory=DIST, html=True), name="static")
