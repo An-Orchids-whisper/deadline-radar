@@ -6,6 +6,7 @@ import Board from './components/Board.jsx'
 import { extractPdf } from './lib/api.js'
 import { extractItems } from './lib/extract.js'
 import { downloadIcs } from './lib/ics.js'
+import { seedItems } from './lib/seed.js'
 
 // Extraction runs in the browser, so the deployed static build needs no server.
 // The PDF endpoint does need one, and the button only shows when one is configured.
@@ -23,7 +24,10 @@ function load() {
 }
 
 export default function App() {
-  const [items, setItems] = useState(load)
+  const [items, setItems] = useState(() => {
+    const stored = load()
+    return stored.length ? stored : seedItems()
+  })
   const [view, setView] = useState('open')
   const [query, setQuery] = useState('')
   const [panelOpen, setPanelOpen] = useState(false)
@@ -108,6 +112,7 @@ export default function App() {
   }, [])
 
   const openCount = useMemo(() => items.filter((i) => !i.done).length, [items])
+  const sampleCount = useMemo(() => items.filter((i) => i.sample).length, [items])
   const doneCount = useMemo(() => items.filter((i) => i.done).length, [items])
   const openItems = useMemo(() => items.filter((i) => !i.done), [items])
 
@@ -147,6 +152,21 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {sampleCount ? (
+          <div className="flex items-center gap-2 border-b hairline px-3 py-1.5 text-xs muted">
+            <span>
+              {sampleCount} example row{sampleCount > 1 ? 's' : ''} so the board is not empty. Paste a mail of your own to add
+              real ones.
+            </span>
+            <button
+              className="ml-auto rounded border hairline px-1.5 py-0.5 text-2xs hover:border-accent"
+              onClick={() => setItems((prev) => prev.filter((i) => !i.sample))}
+            >
+              Clear examples
+            </button>
+          </div>
+        ) : null}
 
         {flash ? (
           <div className="border-b hairline bg-accent-soft px-3 py-1.5 text-xs" role="status">
