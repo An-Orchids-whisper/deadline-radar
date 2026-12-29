@@ -6,7 +6,7 @@ Every deadline you have is spread across mail, PDF circulars and WhatsApp
 screenshots. This takes the text and gives you one board: what is due, when,
 and what you have to do about it.
 
-Status: backend done and tested (20 tests). Frontend and deploy in progress.
+Status: backend and frontend done and deployed. Live: https://placementpulse-deadline-radar.static.hf.space
 
 ## What it does
 
@@ -46,9 +46,10 @@ curl -s localhost:8000/api/extract -H 'content-type: application/json' \
 cd backend && .venv/bin/python -m pytest -q
 ```
 
-22 tests: date formats, Hindi month names, relative dates, the snippet that
-becomes the title, saving and sorting, the 404s and 422s, PDF text extraction,
-and the ICS output.
+22 backend tests (`pytest`) and 7 frontend tests (`node --test`): date formats,
+Hindi month names, relative dates, the snippet that becomes the title, saving
+and sorting, the 404s and 422s, PDF text extraction, and the ICS output on the
+backend; the same parsing rules through the browser module on the frontend.
 
 ## API
 
