@@ -28,7 +28,12 @@ export default function Row({ item, onDone, onDelete }) {
       <span className={`font-mono text-[11.5px] ${late ? 'text-red-500' : 'muted'}`}>{dueLabel(item)}</span>
 
       <div className="min-w-0">
-        <p className={`truncate ${item.done ? 'muted line-through' : ''}`}>{item.title}</p>
+        <p className={`truncate ${item.done ? 'muted line-through' : ''}`}>
+          {item.title}
+          {item.sample ? (
+            <span className="ml-2 rounded border hairline px-1 py-0.5 font-mono text-2xs muted">example</span>
+          ) : null}
+        </p>
         {item.snippet ? <p className="truncate text-2xs muted">{item.snippet}</p> : null}
       </div>
 
