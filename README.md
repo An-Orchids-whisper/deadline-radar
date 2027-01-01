@@ -1,12 +1,14 @@
 # Deadline Radar
 
-Live: https://placementpulse-deadline-radar.static.hf.space
+<p align="center"><a href="https://an-orchids-whisper.github.io/deadline-radar/"><img src="docs/screenshot.png" alt="Deadline Radar: deadlines grouped by when they are due, with the action for each" width="900"></a></p>
+
+[![tests](https://github.com/An-Orchids-whisper/deadline-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/An-Orchids-whisper/deadline-radar/actions/workflows/tests.yml)
+
+Live: https://an-orchids-whisper.github.io/deadline-radar/
 
 Every deadline you have is spread across mail, PDF circulars and WhatsApp
 screenshots. This takes the text and gives you one board: what is due, when,
 and what you have to do about it.
-
-Status: backend and frontend done and deployed. Live: https://placementpulse-deadline-radar.static.hf.space
 
 ## What it does
 
